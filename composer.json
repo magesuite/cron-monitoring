@@ -1,0 +1,13 @@
+{
+    "name": "creativestyle/magesuite-cron-monitoring",
+    "description": "Cron Jobs Monitoring",
+    "type": "magento2-module",
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "MageSuite\\CronMonitoring\\": ""
+        }
+    }
+}
