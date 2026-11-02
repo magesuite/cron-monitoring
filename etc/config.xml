@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <cron_monitoring>
+            <general>
+                <daily_notification_limit>5</daily_notification_limit>
+            </general>
+        </cron_monitoring>
+    </default>
+</config>

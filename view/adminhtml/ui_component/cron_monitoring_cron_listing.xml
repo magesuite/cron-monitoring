@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <argument name="data" xsi:type="array">
+        <item name="js_config" xsi:type="array">
+            <item name="provider" xsi:type="string">cron_monitoring_cron_listing.cron_monitoring_cron_job_listing_data_source</item>
+        </item>
+    </argument>
+    <settings>
+        <buttons />
+        <spinner>cron_monitoring_cron_listing_columns</spinner>
+        <deps>
+            <dep>cron_monitoring_cron_listing.cron_monitoring_cron_job_listing_data_source</dep>
+        </deps>
+    </settings>
+    <dataSource name="cron_monitoring_cron_job_listing_data_source" component="Magento_Ui/js/grid/provider">
+        <settings>
+            <storageConfig>
+                <param name="indexField" xsi:type="string">schedule_id</param>
+            </storageConfig>
+            <updateUrl path="mui/index/render"/>
+        </settings>
+        <aclResource>MageSuite_CronMonitoring::cron_monitoring_settings</aclResource>
+        <dataProvider class="MageSuite\CronMonitoring\Ui\DataProvider\CronDataProvider" name="cron_monitoring_cron_job_listing_data_source">
+            <settings>
+                <requestFieldName>schedule_id</requestFieldName>
+                <primaryFieldName>schedule_id</primaryFieldName>
+            </settings>
+        </dataProvider>
+    </dataSource>
+    <listingToolbar name="listing_top">
+        <settings>
+            <sticky>true</sticky>
+        </settings>
+        <bookmark name="bookmarks"/>
+        <columnsControls name="columns_controls"/>
+        <filterSearch name="job_code"/>
+        <filters name="listing_filters">
+            <settings>
+                <templates>
+                    <filters>
+                        <select>
+                            <param name="template" xsi:type="string">ui/grid/filters/elements/ui-select</param>
+                            <param name="component" xsi:type="string">Magento_Ui/js/form/element/ui-select</param>
+                        </select>
+                    </filters>
+                </templates>
+            </settings>
+        </filters>
+        <massaction/>
+        <paging name="listing_paging"/>
+    </listingToolbar>
+    <columns name="cron_monitoring_cron_listing_columns">
+        <column name="schedule_id" sortOrder="10">
+            <settings>
+                <filter>textRange</filter>
+                <label translate="true">Schedule ID</label>
+                <sorting>desc</sorting>
+            </settings>
+        </column>
+        <column name="job_code" sortOrder="20">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Job Code</label>
+            </settings>
+        </column>
+        <column name="status" class="MageSuite\CronMonitoring\Ui\Component\Listing\Column\CronStatus" sortOrder="30">
+            <settings>
+                <options class="MageSuite\CronMonitoring\Model\Config\Source\CronStatus"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <bodyTmpl>ui/grid/cells/html</bodyTmpl>
+                <label translate="true">Status</label>
+            </settings>
+        </column>
+        <column name="messages" sortOrder="40">
+            <settings>
+                <filter>text</filter>
+                <label translate="true">Message</label>
+            </settings>
+        </column>
+        <column name="created_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="50">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Created At</label>
+            </settings>
+        </column>
+        <column name="scheduled_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="60">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Scheduled At</label>
+            </settings>
+        </column>
+        <column name="executed_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="70">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Executed At</label>
+            </settings>
+        </column>
+        <column name="finished_at" class="Magento\Ui\Component\Listing\Columns\Date" component="Magento_Ui/js/grid/columns/date" sortOrder="80">
+            <settings>
+                <filter>dateRange</filter>
+                <dataType>date</dataType>
+                <label translate="true">Finished At</label>
+            </settings>
+        </column>
+    </columns>
+</listing>
