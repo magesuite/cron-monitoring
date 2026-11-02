@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Cron\Model\Schedule">
+        <plugin name="send_terminated_job_notification" type="MageSuite\CronMonitoring\Plugin\Magento\Cron\Model\Schedule\SendTerminatedJobNotification" sortOrder="10" />
+    </type>
+
+    <type name="Magento\Cron\Observer\ProcessCronQueueObserver">
+        <plugin name="send_timed_out_job_notification" type="MageSuite\CronMonitoring\Plugin\Magento\Cron\Observer\ProcessCronQueueObserver\SendTimedOutJobNotification" sortOrder="10" />
+    </type>
+</config>

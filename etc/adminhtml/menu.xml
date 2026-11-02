@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add
+            id="MageSuite_CronMonitoring::cron_monitoring"
+            title="Cron Monitoring"
+            translate="title"
+            module="MageSuite_CronMonitoring"
+            sortOrder="10"
+            parent="Magento_Backend::system_tools"
+            action="cron_monitoring/cron/monitor" resource="MageSuite_CronMonitoring::cron_monitoring_settings"/>
+    </menu>
+</config>

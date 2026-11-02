@@ -1,0 +1,12 @@
+<!--@subject Cron Job Error  @-->
+<!--@vars {
+"var schedule.job_code":"Cron Job Code",
+"var schedule.schedule_id":"Schedule ID",
+"var message":"Message",
+"var is_limit_reached":"Is Daily Limit Reached"
+} @-->
+<p>{{trans "There was an error in cron job '%cron_job_code' (Schedule ID: %schedule_id)." cron_job_code="$schedule.job_code" schedule_id="$schedule.schedule_id"}}</p>
+<p>{{trans "Error: %message" message="$message"}}</p>
+{{if is_limit_reached}}
+<p>{{trans "The daily limit of cron job error notifications has been reached. Further errors will not be reported until midnight."}}</p>
+{{/if}}

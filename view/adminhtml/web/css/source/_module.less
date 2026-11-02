@@ -1,0 +1,31 @@
+@cron-monitoring-status-pending__background: #e3e3e3;
+@cron-monitoring-status-pending__border-color: #767676;
+@cron-monitoring-status-pending__color: #303030;
+
+@cron-monitoring-status-running__background: #dbe9fb;
+@cron-monitoring-status-running__border-color: #1e5aa8;
+@cron-monitoring-status-running__color: #0b3d80;
+
+@cron-monitoring-status-missed__background: #fff3bf;
+@cron-monitoring-status-missed__border-color: #8a6d00;
+@cron-monitoring-status-missed__color: #4d3c00;
+
+.grid-severity-minor {
+    &.cron-monitoring-status-pending {
+        background: @cron-monitoring-status-pending__background;
+        border-color: @cron-monitoring-status-pending__border-color;
+        color: @cron-monitoring-status-pending__color;
+    }
+
+    &.cron-monitoring-status-running {
+        background: @cron-monitoring-status-running__background;
+        border-color: @cron-monitoring-status-running__border-color;
+        color: @cron-monitoring-status-running__color;
+    }
+
+    &.cron-monitoring-status-missed {
+        background: @cron-monitoring-status-missed__background;
+        border-color: @cron-monitoring-status-missed__border-color;
+        color: @cron-monitoring-status-missed__color;
+    }
+}

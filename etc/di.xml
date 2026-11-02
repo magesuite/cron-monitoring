@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="cron_monitoring_cron_job_listing_data_source" xsi:type="string">MageSuite\CronMonitoring\Model\ResourceModel\Schedule\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <virtualType name="MageSuite\CronMonitoring\Model\ResourceModel\Schedule\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">cron_schedule</argument>
+            <argument name="resourceModel" xsi:type="string">Magento\Cron\Model\ResourceModel\Schedule</argument>
+        </arguments>
+    </virtualType>
+
+    <preference for="MageSuite\CronMonitoring\Api\CronRepositoryInterface" type="MageSuite\CronMonitoring\Model\CronRepository" />
+
+    <type name="Magento\Cron\Model\ResourceModel\Schedule">
+        <plugin name="send_cron_job_error_notification" type="MageSuite\CronMonitoring\Plugin\Magento\Cron\Model\ResourceModel\Schedule\SendCronJobErrorNotification" sortOrder="10" />
+    </type>
+</config>
