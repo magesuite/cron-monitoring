@@ -22,7 +22,13 @@ class CronJobErrorNotifier
 
         $recipients = $this->configuration->getErrorNotificationRecipientsList();
 
-        if ($recipients === [] || $this->dailyLimit->isReached()) {
+        if ($recipients === []) {
+            return;
+        }
+
+        $reservation = $this->dailyLimit->reserve();
+
+        if ($reservation === \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation::Denied) {
             return;
         }
 
@@ -30,12 +36,11 @@ class CronJobErrorNotifier
         $cronJobErrorEmail->setTemplateVariables([
             'schedule' => $schedule,
             'message' => $message ?? $schedule->getMessages(),
-            'is_limit_reached' => $this->dailyLimit->isLastAllowed()
+            'is_limit_reached' => $reservation === \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation::LastGranted
         ]);
         $cronJobErrorEmail->setRecipients($recipients);
 
         $this->emailSender->send($cronJobErrorEmail);
-        $this->dailyLimit->register();
     }
 
     protected function isJobExcluded(\Magento\Cron\Model\Schedule $schedule): bool
