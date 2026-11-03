@@ -172,6 +172,46 @@ class SendCronJobErrorNotificationTest extends \MageSuite\CronMonitoring\Test\In
         $this->assertStringNotContainsString(self::EXCLUDED_JOB_CODE, $this->sentMessages[0]->getBodyText());
     }
 
+    #[\Magento\TestFramework\Fixture\DbIsolation(true)]
+    #[\Magento\TestFramework\Fixture\Config('cron_monitoring/general/notifications_enabled', '1')]
+    #[\Magento\TestFramework\Fixture\Config('cron_monitoring/general/cron_error_notification_recipients', 'first@example.com')]
+    #[\Magento\TestFramework\Fixture\Config('cron_monitoring/general/daily_notification_limit', '2')]
+    public function testItDoesNotSendNotificationWhenDailyLimitLockIsHeldByAnotherProcess(): void
+    {
+        $lockManager = $this->createMock(\Magento\Framework\Lock\LockManagerInterface::class);
+        $lockManager->method('lock')->willReturn(false);
+        $lockManager->expects($this->never())->method('unlock');
+        $this->replaceDailyLimitLockManager($lockManager);
+
+        $this->saveSchedule(\Magento\Cron\Model\Schedule::STATUS_ERROR);
+
+        $this->assertSame([], $this->sentMessages);
+        $this->assertNull($this->objectManager->get(\Magento\Framework\FlagManager::class)->getFlagData(\MageSuite\CronMonitoring\Service\Notification\DailyLimit::FLAG_CODE));
+    }
+
+    #[\Magento\TestFramework\Fixture\DbIsolation(true)]
+    #[\Magento\TestFramework\Fixture\Config('cron_monitoring/general/notifications_enabled', '1')]
+    #[\Magento\TestFramework\Fixture\Config('cron_monitoring/general/cron_error_notification_recipients', 'first@example.com')]
+    #[\Magento\TestFramework\Fixture\Config('cron_monitoring/general/daily_notification_limit', '1')]
+    public function testItReleasesDailyLimitLockAfterReservingAndAfterDenying(): void
+    {
+        $lockManager = $this->createMock(\Magento\Framework\Lock\LockManagerInterface::class);
+        $lockManager->expects($this->exactly(2))->method('lock')->with(\MageSuite\CronMonitoring\Service\Notification\DailyLimit::LOCK_NAME)->willReturn(true);
+        $lockManager->expects($this->exactly(2))->method('unlock')->with(\MageSuite\CronMonitoring\Service\Notification\DailyLimit::LOCK_NAME)->willReturn(true);
+        $this->replaceDailyLimitLockManager($lockManager);
+
+        $this->saveSchedule(\Magento\Cron\Model\Schedule::STATUS_ERROR);
+        $this->saveSchedule(\Magento\Cron\Model\Schedule::STATUS_ERROR);
+
+        $this->assertCount(1, $this->sentMessages);
+    }
+
+    protected function replaceDailyLimitLockManager(\Magento\Framework\Lock\LockManagerInterface $lockManager): void
+    {
+        $dailyLimit = $this->objectManager->create(\MageSuite\CronMonitoring\Service\Notification\DailyLimit::class, ['lockManager' => $lockManager]);
+        $this->objectManager->addSharedInstance($dailyLimit, \MageSuite\CronMonitoring\Service\Notification\DailyLimit::class);
+    }
+
     protected function saveDailyNotificationCount(string $date, int $count): void
     {
         $flagManager = $this->objectManager->get(\Magento\Framework\FlagManager::class);

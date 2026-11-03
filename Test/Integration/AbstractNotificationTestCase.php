@@ -49,6 +49,7 @@ abstract class AbstractNotificationTestCase extends \PHPUnit\Framework\TestCase
         $this->objectManager->removeSharedInstance(\MageSuite\CronMonitoring\Service\Notification\EmailSender::class);
         $this->objectManager->removeSharedInstance(\MageSuite\CronMonitoring\Service\Notification\CronJobErrorNotifier::class);
         $this->objectManager->removeSharedInstance(\MageSuite\CronMonitoring\Service\Notification\AbandonedJobNotifier::class);
+        $this->objectManager->removeSharedInstance(\MageSuite\CronMonitoring\Service\Notification\DailyLimit::class);
     }
 
     protected function saveSchedule(string $status, string $jobCode = self::JOB_CODE): \Magento\Cron\Model\Schedule

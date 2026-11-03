@@ -9,31 +9,55 @@ class DailyLimit
     public const FLAG_CODE = 'cron_monitoring_daily_notifications';
     public const KEY_DATE = 'date';
     public const KEY_COUNT = 'count';
+    public const LOCK_NAME = 'cron_monitoring_daily_notification_limit';
+    public const LOCK_TIMEOUT = 10;
 
     public function __construct(
         protected \Magento\Framework\FlagManager $flagManager,
         protected \Magento\Framework\Stdlib\DateTime\TimezoneInterface $timezone,
-        protected \MageSuite\CronMonitoring\Helper\Configuration $configuration
+        protected \MageSuite\CronMonitoring\Helper\Configuration $configuration,
+        protected \Magento\Framework\Lock\LockManagerInterface $lockManager,
+        protected \Psr\Log\LoggerInterface $logger
     ) {
     }
 
-    public function isReached(): bool
+    public function reserve(): \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation
     {
         $limit = $this->configuration->getDailyNotificationLimit();
 
-        return $limit > 0 && $this->getTodayCount() >= $limit;
+        if ($limit <= 0) {
+            return \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation::Granted;
+        }
+
+        if (!$this->lockManager->lock(self::LOCK_NAME, self::LOCK_TIMEOUT)) {
+            $this->logger->warning(sprintf('Cron monitoring notification skipped, the daily limit lock "%s" could not be acquired.', self::LOCK_NAME));
+
+            return \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation::Denied;
+        }
+
+        try {
+            return $this->reserveWithinLimit($limit);
+        } finally {
+            $this->lockManager->unlock(self::LOCK_NAME);
+        }
     }
 
-    public function isLastAllowed(): bool
+    protected function reserveWithinLimit(int $limit): \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation
     {
-        $limit = $this->configuration->getDailyNotificationLimit();
+        $todayCount = $this->getTodayCount();
 
-        return $limit > 0 && $this->getTodayCount() === $limit - 1;
-    }
+        if ($todayCount >= $limit) {
+            return \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation::Denied;
+        }
 
-    public function register(): void
-    {
-        $this->flagManager->saveFlag(self::FLAG_CODE, [self::KEY_DATE => $this->getToday(), self::KEY_COUNT => $this->getTodayCount() + 1]);
+        $reservedCount = $todayCount + 1;
+        $this->flagManager->saveFlag(self::FLAG_CODE, [self::KEY_DATE => $this->getToday(), self::KEY_COUNT => $reservedCount]);
+
+        if ($reservedCount === $limit) {
+            return \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation::LastGranted;
+        }
+
+        return \MageSuite\CronMonitoring\Model\Notification\DailyLimitReservation::Granted;
     }
 
     protected function getTodayCount(): int
